@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.example.ucs067.student_management.Student;
 import com.example.ucs067.student_management.repository.StudentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +24,32 @@ public class HelloController {
 
     public HelloController(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
+    }
+
+    // GET students sorted by name
+    @GetMapping("/students/sort/name")
+    public List<Student> getStudentsSortedByName() {
+        return studentRepository.findAll(Sort.by("name"));
+    }
+
+    @GetMapping("/students/page")
+    public Page<Student> getStudentsPage(Pageable pageable) {
+        return studentRepository.findAll(pageable);
+    }
+
+    @GetMapping("/students/search/name/{name}")
+    public List<Student> searchByName(@PathVariable String name) {
+        return studentRepository.findByName(name);
+    }
+
+    @GetMapping("/students/search/name/contains/{keyword}")
+    public List<Student> searchByNameContaining(@PathVariable String keyword) {
+        return studentRepository.findByNameContaining(keyword);
+    }
+
+    @GetMapping("/students/search/email/{email}")
+    public List<Student> searchByEmail(@PathVariable String email) {
+        return studentRepository.findByEmail(email);
     }
 
     @GetMapping("/hello")
