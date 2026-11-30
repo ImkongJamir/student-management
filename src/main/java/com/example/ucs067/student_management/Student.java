@@ -7,13 +7,26 @@ import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "students")
 
 public class Student {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Positive(message = "Student ID must be a positive number")
+    private int id;
+
+    @NotBlank(message = "Student name is required")
+    private String name;
+
+    @NotBlank(message = "Student email is required")
+    @Email(message = "Please provide a valid email address")
+    private String email;
+
+
 
     private int id;
     private String name;

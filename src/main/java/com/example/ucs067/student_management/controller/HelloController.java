@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 @RestController
 public class HelloController {
@@ -98,9 +99,11 @@ public class HelloController {
 
     // POST - add a new student
     @PostMapping("/students")
-    public Student addStudent(@RequestBody Student student) {
+    public Student addStudent(@Valid @RequestBody Student student) {
         return studentRepository.save(student);
     }
+
+
 
     // GET student by ID
     @GetMapping("/students/{id}")
@@ -114,7 +117,7 @@ public class HelloController {
     @PutMapping("/students/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable int id,
-            @RequestBody Student updatedStudent) {
+            @Valid @RequestBody Student updatedStudent) {
 
         return studentRepository.findById(id)
                 .map(student -> {
