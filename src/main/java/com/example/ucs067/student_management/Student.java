@@ -1,4 +1,9 @@
 package com.example.ucs067.student_management;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+@Entity
+@Table(name = "students")
 
 public class Student {
 

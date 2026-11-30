@@ -1,95 +1,89 @@
 package com.example.ucs067.student_management.controller;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import java.util.List;
+
+import com.example.ucs067.student_management.Student;
+import com.example.ucs067.student_management.repository.StudentRepository;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import java.util.List;
-import com.example.ucs067.student_management.Student;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 public class HelloController {
 
+    private final StudentRepository studentRepository;
 
-    private List<Student> students = new ArrayList<>(
-            List.of(
-                    new Student(1, "Rahul", "rahul@example.com"),
-                    new Student(2, "Priya", "priya@example.com"),
-                    new Student(3, "Amit", "amit@example.com")
-            )
-    );
+    public HelloController(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
+    }
 
     @GetMapping("/hello")
     public String hello() {
         return "Hello, Spring Boot!";
     }
 
+    @GetMapping("/student")
+    public Student getStudent() {
+        return new Student(
+                1,
+                "Rahul",
+                "rahul@example.com"
+        );
+    }
 
-
+    // GET all students
     @GetMapping("/students")
     public List<Student> getStudents() {
-        return students;
+        return studentRepository.findAll();
     }
 
+    // POST - add a new student
     @PostMapping("/students")
     public Student addStudent(@RequestBody Student student) {
-
-        students.add(student);
-
-        return student;
+        return studentRepository.save(student);
     }
 
+    // GET student by ID
     @GetMapping("/students/{id}")
     public ResponseEntity<Student> getStudentById(@PathVariable int id) {
-
-        for (Student student : students) {
-
-            if (student.getId() == id) {
-                return ResponseEntity.ok(student);
-            }
-        }
-
-        return ResponseEntity.notFound().build();
+        return studentRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
+    // PUT - update an existing student
     @PutMapping("/students/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable int id,
             @RequestBody Student updatedStudent) {
 
-        for (Student student : students) {
+        return studentRepository.findById(id)
+                .map(student -> {
+                    student.setName(updatedStudent.getName());
+                    student.setEmail(updatedStudent.getEmail());
 
-            if (student.getId() == id) {
+                    Student savedStudent = studentRepository.save(student);
 
-                student.setName(updatedStudent.getName());
-                student.setEmail(updatedStudent.getEmail());
-
-                return ResponseEntity.ok(student);
-            }
-        }
-
-        return ResponseEntity.notFound().build();
+                    return ResponseEntity.ok(savedStudent);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
+    // DELETE - delete a student
     @DeleteMapping("/students/{id}")
     public ResponseEntity<String> deleteStudent(@PathVariable int id) {
-
-        for (Student student : students) {
-
-            if (student.getId() == id) {
-                students.remove(student);
-
-                return ResponseEntity.ok("Student deleted successfully");
-            }
+        if (!studentRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.notFound().build();
-    }
+        studentRepository.deleteById(id);
 
+        return ResponseEntity.ok("Student deleted successfully");
+    }
 }
