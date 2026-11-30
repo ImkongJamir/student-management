@@ -6,7 +6,8 @@ import com.example.ucs067.student_management.Student;
 import com.example.ucs067.student_management.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
+import com.example.ucs067.studentmanagement.repository.CourseRepository;
+import com.example.ucs067.studentmanagement.Course;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,15 +22,38 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
 
     private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
+    public HelloController(
+            StudentRepository studentRepository,
+            CourseRepository courseRepository) {
 
-    public HelloController(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
+        this.courseRepository = courseRepository;
     }
+
 
     // GET students sorted by name
     @GetMapping("/students/sort/name")
     public List<Student> getStudentsSortedByName() {
         return studentRepository.findAll(Sort.by("name"));
+    }
+    @GetMapping("/courses")
+    public List<Course> getCourses() {
+        return courseRepository.findAll();
+    }
+
+    @PostMapping("/students/{studentId}/courses")
+    public ResponseEntity<Course> addCourseToStudent(
+            @PathVariable int studentId,
+            @RequestBody Course course) {
+
+        return studentRepository.findById(studentId)
+                .map(student -> {
+                    course.setStudent(student);
+                    Course savedCourse = courseRepository.save(course);
+                    return ResponseEntity.ok(savedCourse);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/students/page")
